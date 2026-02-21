@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Special Bonus – Earn More</title>
+<title>Special Bonus | External Rewards</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <!-- GigaPub Ads -->
@@ -11,60 +11,69 @@
 <style>
 body{
   margin:0;
-  font-family:system-ui,sans-serif;
-  background:#0f172a;
+  font-family:system-ui, -apple-system, sans-serif;
+  background:#0b1220;
   color:#fff;
 }
-.container{
+.wrap{
   max-width:420px;
   margin:auto;
   padding:16px;
 }
 .card{
   background:#020617;
-  border-radius:16px;
-  padding:20px;
-  margin-bottom:16px;
   border:1px solid #ffffff22;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px;
 }
 h1{
-  text-align:center;
   font-size:22px;
+  text-align:center;
+  margin:0 0 8px;
+}
+p{
+  text-align:center;
+  opacity:.85;
+  margin:0;
 }
 .btn{
   width:100%;
   padding:16px;
-  margin-top:12px;
   border:none;
   border-radius:14px;
-  background:linear-gradient(90deg,#22c55e,#16a34a);
-  color:#fff;
-  font-size:18px;
+  font-size:17px;
   font-weight:700;
   cursor:pointer;
 }
-.btn.blue{
-  background:linear-gradient(90deg,#3b82f6,#2563eb);
+.btn-green{
+  background:linear-gradient(90deg,#22c55e,#16a34a);
+  color:#fff;
 }
-.btn.red{
+.btn-blue{
+  background:linear-gradient(90deg,#3b82f6,#2563eb);
+  color:#fff;
+}
+.btn-red{
   background:linear-gradient(90deg,#ef4444,#dc2626);
+  color:#fff;
 }
 .note{
   font-size:12px;
-  opacity:.75;
   text-align:center;
+  opacity:.7;
   margin-top:8px;
 }
 
-/* Native ad box */
+/* Native */
 .native{
-  background:#020617;
+  font-size:14px;
 }
 .native-head{
   display:flex;
   justify-content:space-between;
   font-size:12px;
-  opacity:.8;
+  opacity:.7;
 }
 .badge{
   background:#ef4444;
@@ -74,7 +83,7 @@ h1{
 }
 
 /* Popup */
-.popup{
+.overlay{
   position:fixed;
   inset:0;
   background:#000000cc;
@@ -82,7 +91,7 @@ h1{
   align-items:center;
   justify-content:center;
 }
-.popup-box{
+.box{
   background:#020617;
   padding:20px;
   border-radius:16px;
@@ -95,95 +104,86 @@ h1{
 </head>
 
 <body>
-<div class="container">
+
+<div class="wrap">
 
   <div class="card">
-    <h1>🎁 Special Bonus Available</h1>
-    <p style="text-align:center">
-      Watch ads in external browser<br>
-      <b>Higher rewards for US / CA / DE</b>
-    </p>
+    <h1>🎁 External Bonus Page</h1>
+    <p>High-value ads available<br>Chrome recommended</p>
   </div>
 
-  <!-- Native Ad Section -->
+  <!-- Native info block -->
   <div class="card native">
     <div class="native-head">
       <span>Sponsored</span>
       <span class="badge">18+</span>
     </div>
     <div style="margin-top:8px">
-      🔞 Adult / Casino / Games offers may appear
+      Adult • Casino • Games offers may appear
     </div>
   </div>
 
-  <!-- Rewarded -->
+  <!-- Interstitial trigger -->
   <div class="card">
-    <button class="btn" id="rewardBtn">🎯 Watch Ad & Get Bonus</button>
-    <div class="note">High-value rewarded ads</div>
+    <button class="btn btn-green" id="showAdBtn">
+      🎬 Show Bonus Ad
+    </button>
+    <div class="note">
+      Interstitial ads only (stable fill)
+    </div>
   </div>
 
-  <!-- Interstitial -->
+  <!-- Return button -->
   <div class="card">
-    <button class="btn blue" id="interBtn">🎬 Continue & Earn More</button>
-  </div>
-
-  <!-- Return -->
-  <div class="card">
-    <button class="btn red" id="backBtn">↩ Return to Telegram</button>
+    <button class="btn btn-red" id="backBtn">
+      ↩ Return to Telegram
+    </button>
+    <div class="note">
+      Ads শেষ না হলে press করবেন না
+    </div>
   </div>
 
   <div class="note">
-    🔞 18+ Ads • External browser required • Chrome recommended
+    🔞 18+ Ads • External traffic • No auto redirect
   </div>
 
 </div>
 
-<!-- Success Popup -->
-<div class="popup hidden" id="successPop">
-  <div class="popup-box">
-    <h3>✅ Reward Completed</h3>
-    <p>Return to Telegram and claim your reward.</p>
-    <button class="btn" onclick="goBack()">Return</button>
+<!-- After-ad popup -->
+<div class="overlay hidden" id="donePop">
+  <div class="box">
+    <h3>✅ Ad Completed</h3>
+    <p>You can now return to Telegram.</p>
+    <button class="btn btn-blue" onclick="goBack()">
+      Return
+    </button>
   </div>
 </div>
 
 <script>
-/* Interstitial on page load */
-window.addEventListener("load", ()=>{
-  if(window.showGiga){
-    window.showGiga().catch(()=>{});
-  }
-});
+let adShown = false;
 
-/* Rewarded */
-rewardBtn.onclick = ()=>{
+/* Show interstitial only on button click */
+document.getElementById("showAdBtn").onclick = ()=>{
   if(!window.showGiga){
-    alert("Ads not ready");
+    alert("Ads not ready yet");
     return;
   }
   window.showGiga()
-    .then(()=>showSuccess())
-    .catch(()=>alert("No rewarded ads available"));
+    .then(()=>{
+      adShown = true;
+      document.getElementById("donePop").classList.remove("hidden");
+    })
+    .catch(()=>{
+      alert("No ads available right now");
+    });
 };
 
-/* Extra interstitial */
-interBtn.onclick = ()=>{
-  if(window.showGiga){
-    window.showGiga().catch(()=>{});
-  }
-};
-
-/* Success popup */
-function showSuccess(){
-  document.getElementById("successPop").classList.remove("hidden");
-}
-
-/* Return to Telegram */
+/* Return to Telegram (manual only) */
 function goBack(){
-  // তোমার bot username এখানে
   window.location.href = "https://t.me/gamestoearnmoney_bot";
 }
-backBtn.onclick = goBack;
+document.getElementById("backBtn").onclick = goBack;
 </script>
 
 </body>
